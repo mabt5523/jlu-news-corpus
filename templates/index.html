@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>价值观新闻语料库检索系统</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='corpus.css') }}?v=20260629-no-metrics-1">
+</head>
+<body class="corpus-app">
+  <header class="site-header">
+    <div class="brand-block">
+      <img class="brand-logo" src="{{ url_for('static', filename='jlu-emblem.jpg') }}" alt="吉林大学校徽" width="46" height="46">
+      <div class="brand-copy">
+        <strong>吉林大学</strong>
+        <span>Jilin University</span>
+      </div>
+      <div class="system-name">
+        <span>新闻价值观语料库</span>
+        <small>Corpus Search & Translation System</small>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="#korea">韩国语料</a>
+      <a href="#japan">日本语料</a>
+      <a href="#media">媒体入口</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero-panel">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <div class="hero-kicker">吉林大学 · 日韩新闻文本研究</div>
+          <h1 class="hero-title">新闻价值观语料库检索系统</h1>
+          <p class="hero-subtitle">
+            面向日韩新闻文本的原文与中文译文浏览平台，支持按媒体、主题类别和关键词检索语料。
+          </p>
+
+          <div class="segmented" role="tablist" aria-label="语料类型">
+            <a class="segment active" data-target="korea" href="#korea">韩国报纸</a>
+            <a class="segment" data-target="japan" href="#japan">日本报纸</a>
+            <a class="segment" data-target="media" href="#media">全部媒体</a>
+          </div>
+
+          <form class="search-strip" id="homeSearch">
+            <select id="mediaSelect" aria-label="选择媒体">
+              <optgroup label="韩国报纸">
+                <option value="donga">DONGA 东亚日报</option>
+                <option value="hankooki">HANCOOK 韩国日报</option>
+                <option value="joongang">JOONGANG 中央日报</option>
+                <option value="khan">KHAN 韩民族日报</option>
+                <option value="kmib">KMIB 国民日报</option>
+                <option value="munhwa">MUNHWA 文化日报</option>
+                <option value="seoul">SEOUL 首尔新闻</option>
+              </optgroup>
+              <optgroup label="日本报纸">
+                <option value="kyodo">KYODO 共同通信社</option>
+                <option value="mainichi">MAINICHI 每日新闻</option>
+                <option value="nikkei">NIKKEI 日本经济新闻</option>
+                <option value="sankei">SANKEI 产经新闻</option>
+                <option value="yahoo">YAHOO JP</option>
+              </optgroup>
+            </select>
+            <input id="homeQuery" type="search" placeholder="输入标题、正文或译文关键词..." aria-label="输入关键词">
+            <button type="submit">检索</button>
+          </form>
+
+        </div>
+      </div>
+
+      <div class="section-rule"></div>
+
+      <div id="media" class="media-section">
+        <h2 id="korea" class="section-title">韩国报纸语料</h2>
+        <div class="media-grid">
+          <a href="/website/donga" class="media-card"><strong>DONGA</strong><span>东亚日报 · 韩文原文与中文译文</span></a>
+          <a href="/website/hankooki" class="media-card"><strong>HANCOOK</strong><span>韩国日报 · 韩文原文与中文译文</span></a>
+          <a href="/website/joongang" class="media-card"><strong>JOONGANG</strong><span>中央日报 · 韩文原文与中文译文</span></a>
+          <a href="/website/khan" class="media-card"><strong>KHAN</strong><span>韩民族日报 · 韩文原文与中文译文</span></a>
+          <a href="/website/kmib" class="media-card"><strong>KMIB</strong><span>国民日报 · 韩文原文与中文译文</span></a>
+          <a href="/website/munhwa" class="media-card"><strong>MUNHWA</strong><span>文化日报 · 韩文原文与中文译文</span></a>
+          <a href="/website/seoul" class="media-card"><strong>SEOUL</strong><span>首尔新闻 · 韩文原文与中文译文</span></a>
+        </div>
+
+        <div class="section-rule"></div>
+
+        <h2 id="japan" class="section-title">日本报纸语料</h2>
+        <div class="media-grid">
+          <a href="/website/kyodo" class="media-card jp"><strong>KYODO</strong><span>共同通信社 · 日文原文与中文译文</span></a>
+          <a href="/website/mainichi" class="media-card jp"><strong>MAINICHI</strong><span>每日新闻 · 日文原文与中文译文</span></a>
+          <a href="/website/nikkei" class="media-card jp"><strong>NIKKEI</strong><span>日本经济新闻 · 日文原文与中文译文</span></a>
+          <a href="/website/sankei" class="media-card jp"><strong>SANKEI</strong><span>产经新闻 · 日文原文与中文译文</span></a>
+          <a href="/website/yahoo" class="media-card jp"><strong>YAHOO JP</strong><span>Yahoo 新闻等 · 日文原文与中文译文</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const mediaSelect = document.getElementById('mediaSelect');
+    const groupMedia = {
+      korea: 'donga',
+      japan: 'kyodo',
+      media: 'donga'
+    };
+
+    function activateSegment(target) {
+      document.querySelectorAll('.segment').forEach(function (segment) {
+        segment.classList.toggle('active', segment.dataset.target === target);
+      });
+      if (groupMedia[target]) {
+        mediaSelect.value = groupMedia[target];
+      }
+    }
+
+    document.querySelectorAll('.segment').forEach(function (segment) {
+      segment.addEventListener('click', function () {
+        activateSegment(segment.dataset.target);
+      });
+    });
+
+    if (window.location.hash) {
+      const target = window.location.hash.replace('#', '');
+      if (groupMedia[target]) {
+        activateSegment(target);
+      }
+    }
+
+    document.getElementById('homeSearch').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const media = mediaSelect.value;
+      const query = document.getElementById('homeQuery').value.trim();
+      const url = query ? `/website/${media}?q=${encodeURIComponent(query)}` : `/website/${media}`;
+      window.location.href = url;
+    });
+  </script>
+</body>
+</html>

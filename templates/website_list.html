@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ website.upper() }}{% if category %} - {{ category }}{% endif %} - 新闻语料库</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='corpus.css') }}?v=20260629-blue-1">
+</head>
+<body class="corpus-app{% if is_japanese %} corpus-ja{% endif %}">
+  <header class="site-header">
+    <div class="brand-block">
+      <img class="brand-logo" src="{{ url_for('static', filename='jlu-emblem.jpg') }}" alt="吉林大学校徽" width="46" height="46">
+      <div class="brand-copy">
+        <strong>吉林大学</strong>
+        <span>Jilin University</span>
+      </div>
+      <div class="system-name">
+        <span>新闻价值观语料库</span>
+        <small>Corpus Search & Translation System</small>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="主导航">
+      <a href="/">首页</a>
+      <a href="/website/{{ website }}">类别</a>
+      <a href="#results">结果</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <div class="toolbar">
+      <div>
+        <p class="subtle-text mb-2">{{ corpus_badge }} · {{ source_original_label }} · 中文译文</p>
+        <h1 class="page-title">{{ website.upper() }}{% if category %} / {{ category }}{% endif %}</h1>
+      </div>
+      <a href="/website/{{ website }}" class="btn btn-outline-secondary">返回类别选择</a>
+    </div>
+
+    <section class="search-panel">
+      <form method="GET" action="{% if category %}{{ url_for('category_page', website_name=website, category_name=category) }}{% else %}{{ url_for('website_page', website_name=website) }}{% endif %}" class="inline-search">
+        <input type="search" class="form-control" name="q" placeholder="搜索标题、正文或译文..." value="{{ search_query or '' }}">
+        <button type="submit" class="btn btn-primary">检索</button>
+      </form>
+      {% if search_query %}
+      <div class="mt-3">
+        <a href="{% if category %}{{ url_for('category_page', website_name=website, category_name=category) }}{% else %}{{ url_for('website_page', website_name=website) }}{% endif %}" class="btn btn-sm btn-outline-secondary">清除检索</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section id="results" class="content-panel">
+      <div class="toolbar">
+        <div>
+          <h2 class="section-title mb-1">检索结果</h2>
+          <p class="subtle-text mb-0">
+            共 {{ total_items }} 条新闻{% if search_query %}，当前页显示 {{ items|length }} 条{% endif %}
+          </p>
+        </div>
+        {% if category %}
+        <span class="category-badge">{{ category }}</span>
+        {% endif %}
+      </div>
+
+      {% if items %}
+      <div class="article-list">
+        {% for item in items %}
+          {% set item_index = item.get('_original_index', loop.index0) %}
+          {% set item_category = item.get('_category') or category %}
+          {% if item_category %}
+          <article class="article-item" role="link" tabindex="0" data-href="{{ url_for('article_detail', website_name=website, category_name=item_category, article_id=item_index) }}" onclick="window.location.href=this.dataset.href" onkeydown="if(event.key==='Enter')window.location.href=this.dataset.href">
+            <span class="category-badge">{{ item_category }}</span>
+          {% else %}
+          <article class="article-item">
+          {% endif %}
+            <h3 class="article-title">{{ item.get('title', '无标题') }}</h3>
+            {% if item.get('title_zh') %}
+            <p class="article-zh">{{ item.get('title_zh') }}</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if total_pages > 1 %}
+      <nav aria-label="分页导航" class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if page > 1 %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page - 1 }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">上一页</a>
+          </li>
+          {% endif %}
+
+          {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+            {% elif p <= 3 or p > total_pages - 3 or (p >= page - 1 and p <= page + 1) %}
+            <li class="page-item"><a class="page-link" href="?page={{ p }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{{ p }}</a></li>
+            {% elif p == 4 or p == total_pages - 3 %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page < total_pages %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page + 1 }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">下一页</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+      {% else %}
+      <div class="empty-state">{% if search_query %}没有找到相关新闻{% else %}暂无数据{% endif %}</div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
